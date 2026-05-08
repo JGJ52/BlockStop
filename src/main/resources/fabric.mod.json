@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "blockstop",
+  "version": "${version}",
+  "name": "BlockStop",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "GPL-3.0",
+  "icon": "assets/blockstop/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "hu.jgj52.blockstop.client.BlockstopClient"
+    ],
+    "main": [
+      "hu.jgj52.blockstop.Blockstop"
+    ],
+    "modmenu": [
+      "hu.jgj52.blockstop.client.ModMenu"
+    ]
+  },
+  "mixins": [
+    "${mixins_file}"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "<=${minecraft_version} >=${minecraft_lower_version}",
+    "modmenu": "*"
+  }
+}
