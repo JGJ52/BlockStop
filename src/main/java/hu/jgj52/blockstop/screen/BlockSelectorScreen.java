@@ -22,9 +22,9 @@ import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 
 //? >= 1.21.10 {
-/*import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNull;
 import net.minecraft.client.input.MouseButtonEvent;
-*///? }
+//? }
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
@@ -231,12 +231,12 @@ public class BlockSelectorScreen extends Screen {
 
     @Override
     //? >= 1.21.11 {
-    /*public void resize(int width, int height) {
-        super.resize(width, height);*/
+    public void resize(int width, int height) {
+        super.resize(width, height);
     //? } else {
-    public void resize(Minecraft minecraft, int width, int height) {
+    /*public void resize(Minecraft minecraft, int width, int height) {
         super.resize(minecraft, width, height);
-    //? }
+    *///? }
         first = true;
         init();
     }
@@ -269,12 +269,12 @@ public class BlockSelectorScreen extends Screen {
 
     @Override
     //? >= 1.21.10 {
-    /*public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
-        int x = event.x();
-        int y = event.y();*/
+    public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
+        double x = event.x();
+        double y = event.y();
     //? } else {
-    public boolean mouseClicked(double x, double y, int doubleClick) {
-    //? }
+    /*public boolean mouseClicked(double x, double y, int doubleClick) {
+    *///? }
         search.setFocused(search.isMouseOver(x, y));
         selected.setFocused(selected.isMouseOver(x, y));
 
@@ -309,10 +309,10 @@ public class BlockSelectorScreen extends Screen {
             }
         }
         //? >= 1.21.10 {
-        /*return super.mouseClicked(event, doubleClick);
-        *///? } else {
-        return super.mouseClicked(x, y, doubleClick);
-        //? }
+        return super.mouseClicked(event, doubleClick);
+        //? } else {
+        /*return super.mouseClicked(x, y, doubleClick);
+        *///? }
     }
 
     @Override
