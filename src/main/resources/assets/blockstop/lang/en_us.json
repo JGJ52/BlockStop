@@ -1,4 +1,7 @@
 {
   "blockstop.selector.title": "Select blocks",
-  "blockstop.selector.search": "Search..."
+  "blockstop.selector.search": "Search...",
+  "blockstop.selector.only.selected": "Showing selected only",
+  "blockstop.selector.only.unselected": "Showing unselected only",
+  "blockstop.selector.only.all": "Showing all"
 }

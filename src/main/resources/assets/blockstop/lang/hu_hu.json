@@ -1,4 +1,7 @@
 {
   "blockstop.selector.title": "Blokk kiválasztása",
-  "blockstop.selector.search": "Keresés..."
+  "blockstop.selector.search": "Keresés...",
+  "blockstop.selector.only.selected": "Csak a kiválasztottak mutatva",
+  "blockstop.selector.only.unselected": "Csak a nem kiválasztottak mutatva",
+  "blockstop.selector.only.all": "Összes mutatva"
 }

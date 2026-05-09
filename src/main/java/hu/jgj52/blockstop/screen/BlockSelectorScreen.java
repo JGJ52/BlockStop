@@ -1,32 +1,64 @@
 package hu.jgj52.blockstop.screen;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import hu.jgj52.blockstop.Blockstop;
+import hu.jgj52.blockstop.client.BlockstopClient;
 import net.minecraft.client.Minecraft;
+//? >= 26.1.2 {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///? } else {
+import net.minecraft.client.gui.GuiGraphics;
+//? }
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ItemDisplayWidget;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
+
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.concurrent.CompletableFuture;
+
+//? >= 1.21.10 {
+/*import org.jetbrains.annotations.NotNull;
 import net.minecraft.client.input.MouseButtonEvent;
+*///? }
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import org.jspecify.annotations.NonNull;
 
-import java.util.LinkedHashMap;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class BlockSelectorScreen extends Screen {
     private static final Minecraft mc = Minecraft.getInstance();
+    private static final Gson gson = new Gson();
     private final Screen parent;
     private final StringWidget title;
     private final EditBox search;
-    private record block(ItemDisplayWidget idw, StringWidget sw, Component name) {}
-    private final Map<Block, block> blocks = new LinkedHashMap<>();
+    private final Button selected;
+    private record block(ItemDisplayWidget idw, StringWidget sw, Component name, AtomicBoolean selected, String id) {}
+    private final List<block> blocks = new ArrayList<>();
     private int heightOffset = 0;
     private int scrollOffset = 0;
     private boolean first = true;
     private String keyword = "";
+    private block hoveredBlock = null;
+    private final int addition = 4;
+    private enum whatToShow {
+        ALL,
+        SELECTED,
+        UNSELECTED
+    }
+    private whatToShow selectedOnly = whatToShow.ALL;
+
     public BlockSelectorScreen(Screen parent) {
         super(Component.empty());
         this.parent = parent;
@@ -59,7 +91,9 @@ public class BlockSelectorScreen extends Screen {
             if (List.of(
                     Blocks.AIR,
                     Blocks.CAVE_AIR,
-                    Blocks.VOID_AIR
+                    Blocks.VOID_AIR,
+                    Blocks.WATER,
+                    Blocks.LAVA
             ).contains(block)) continue;
             Component name = Component.translatable(block.getDescriptionId());
 
@@ -74,6 +108,7 @@ public class BlockSelectorScreen extends Screen {
                     false,
                     true
             );
+            idw.active = false;
 
             StringWidget sw = new StringWidget(
                     0,
@@ -84,8 +119,48 @@ public class BlockSelectorScreen extends Screen {
                     getFont()
             );
 
-            blocks.put(block, new block(idw, sw, name));
+            blocks.add(new block(
+                    idw,
+                    sw,
+                    name,
+                    new AtomicBoolean(BlockstopClient.blocks.asList().stream().map(JsonElement::getAsString).toList().contains(block.getDescriptionId())),
+                    block.getDescriptionId())
+            );
         }
+
+        selected = Button.builder(
+                Component.translatable("blockstop.selector.only." + selectedOnly.name().toLowerCase()),
+                button -> {
+                    whatToShow[] what = whatToShow.values();
+                    selectedOnly = what[(selectedOnly.ordinal() + 1) % what.length];
+                    button.setMessage(Component.translatable("blockstop.selector.only." + selectedOnly.name().toLowerCase()));
+                    init();
+                    scrollOffset = 0;
+                }
+        ).pos(10, 10)
+        .size(150, 20).build();
+    }
+
+    private void addBox(
+            //? >= 26.1.2 {
+            /*GuiGraphicsExtractor graphics,
+            *///? } else {
+            GuiGraphics graphics,
+            //? }
+            int color,
+            block block
+    ) {
+        int x1 = (width - 16) / 3 - addition;
+        int y1 = block.idw.getY() - addition;
+        int x2 = (width + 8) / 3 * 2 + addition;
+        int y2 = block.idw.getY() + block.idw.getHeight() + addition;
+
+        if (y1 > height && y2 > height) return;
+
+        graphics.fill(x1 + 1, y1, x2 - 1, y1 + 1, color);
+        graphics.fill(x1 + 1, y2 - 1, x2 - 1, y2, color);
+        graphics.fill(x1, y1, x1 + 1, y2, color);
+        graphics.fill(x2 - 1, y1, x2, y2, color);
     }
 
     @Override
@@ -96,11 +171,29 @@ public class BlockSelectorScreen extends Screen {
 
             addRenderableWidget(search);
 
-            for (block block : blocks.values()) {
+            for (block block : blocks) {
                 addRenderableWidget(block.idw);
 
                 addRenderableWidget(block.sw);
             }
+
+            addRenderableOnly((graphics, mouseX, mouseY, partialTick) -> {
+                if (hoveredBlock != null) addBox(graphics, 0x80FFFFFF, hoveredBlock);
+
+                for (block block : blocks) {
+                    if (
+                            !block.selected.get()
+                                    ||
+                            selectedOnly == whatToShow.UNSELECTED
+                                    ||
+                            (!keyword.isBlank() && !block.name.getString().toLowerCase().contains(keyword.toLowerCase()))
+                    ) continue;
+
+                    addBox(graphics, 0xFFFFFFFF, block);
+                }
+            });
+
+            addRenderableWidget(selected);
         }
         title.setX((width - title.getWidth()) / 2);
         title.setY(height / 12 + scrollOffset);
@@ -110,8 +203,14 @@ public class BlockSelectorScreen extends Screen {
         search.setWidth(width / 3 * 2 - width / 3);
 
         heightOffset = 0;
-        for (block block : blocks.values()) {
-            if (!keyword.isBlank() && !block.name.getString().toLowerCase().contains(keyword.toLowerCase())) {
+        for (block block : blocks) {
+            if (
+                    (!keyword.isBlank() && !block.name.getString().toLowerCase().contains(keyword.toLowerCase()))
+                            || // best formatting here
+                    (selectedOnly == whatToShow.SELECTED && !block.selected.get())
+                            ||
+                    (selectedOnly == whatToShow.UNSELECTED && block.selected.get())
+            ) {
                 block.idw.visible = false;
                 block.sw.visible = false;
                 continue;
@@ -131,8 +230,13 @@ public class BlockSelectorScreen extends Screen {
     }
 
     @Override
-    public void resize(int width, int height) {
-        super.resize(width, height);
+    //? >= 1.21.11 {
+    /*public void resize(int width, int height) {
+        super.resize(width, height);*/
+    //? } else {
+    public void resize(Minecraft minecraft, int width, int height) {
+        super.resize(minecraft, width, height);
+    //? }
         first = true;
         init();
     }
@@ -164,8 +268,71 @@ public class BlockSelectorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
-        search.setFocused(search.isMouseOver(event.x(), event.y()));
-        return super.mouseClicked(event, doubleClick);
+    //? >= 1.21.10 {
+    /*public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
+        int x = event.x();
+        int y = event.y();*/
+    //? } else {
+    public boolean mouseClicked(double x, double y, int doubleClick) {
+    //? }
+        search.setFocused(search.isMouseOver(x, y));
+        selected.setFocused(selected.isMouseOver(x, y));
+
+        for (block block : blocks) {
+            if (!block.idw.visible) continue;
+
+            if (
+                    x >= (double) (width - 16) / 3 - addition &&
+                            x <= (double) (width + 8) / 3 * 2 + addition &&
+                            y >= block.idw.getY() - addition &&
+                            y <= block.idw.getY() + block.idw.getHeight() + addition
+            ) {
+                block.selected.set(!block.selected.get());
+                if (selectedOnly != whatToShow.ALL) {
+                    init();
+                    mouseMoved(x, y);
+                }
+                JsonArray array = new JsonArray();
+                for (block b : blocks) {
+                    if (!b.selected.get()) continue;
+                    array.add(b.id);
+                }
+                BlockstopClient.blocks = array;
+                CompletableFuture.runAsync(() -> {
+                    try (FileOutputStream fos = new FileOutputStream(Blockstop.config)) {
+                        fos.write(gson.toJson(array).getBytes());
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                });
+                break;
+            }
+        }
+        //? >= 1.21.10 {
+        /*return super.mouseClicked(event, doubleClick);
+        *///? } else {
+        return super.mouseClicked(x, y, doubleClick);
+        //? }
+    }
+
+    @Override
+    public void mouseMoved(double mouseX, double mouseY) {
+        hoveredBlock = null;
+
+        for (block block : blocks) {
+            if (!block.idw.visible) continue;
+
+            if (
+                    mouseX >= (double) (width - 16) / 3 - addition &&
+                            mouseX <= (double) (width + 8) / 3 * 2 + addition &&
+                            mouseY >= block.idw.getY() - addition &&
+                            mouseY <= block.idw.getY() + block.idw.getHeight() + addition
+            ) {
+                hoveredBlock = block;
+                break;
+            }
+        }
+
+        super.mouseMoved(mouseX, mouseY);
     }
 }
