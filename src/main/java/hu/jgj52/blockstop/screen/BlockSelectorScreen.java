@@ -6,10 +6,10 @@ import com.google.gson.JsonElement;
 import hu.jgj52.blockstop.Blockstop;
 import hu.jgj52.blockstop.client.BlockstopClient;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 //? >= 26.1.2 {
 /*import net.minecraft.client.gui.GuiGraphicsExtractor;
 *///? } else {
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 //? }
 import net.minecraft.client.gui.components.Button;
@@ -21,8 +21,7 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 
 //? >= 1.21.10 {
-/*import org.jetbrains.annotations.NotNull;
-import net.minecraft.client.input.MouseButtonEvent;
+/*import net.minecraft.client.input.MouseButtonEvent;
 *///? }
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -75,7 +74,9 @@ public class BlockSelectorScreen extends Screen {
     }
     private whatToShow selectedOnly = whatToShow.ALL;
 
-    @Override
+    //? >= 1.21.5 {
+    /*@Override
+    *///? }
     public @NotNull Font getFont() {
         return mc.font;
     }
