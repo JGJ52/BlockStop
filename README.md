@@ -7,7 +7,7 @@ With this mod, you can block yourself from breaking a block, by selecting it in 
 
 ## Building
 ```shell
-git clonse https://git.jgj52.hu/JGJ52/BlockStop.git
+git clone https://git.jgj52.hu/JGJ52/BlockStop.git
 cd BlockStop
 ./gradlew build
 ```
