@@ -8,21 +8,21 @@ import hu.jgj52.blockstop.client.BlockstopClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 //? >= 26.1.2 {
-/*import net.minecraft.client.gui.GuiGraphicsExtractor;
-*///? } else {
-import net.minecraft.client.gui.GuiGraphics;
-//? }
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? } else {
+/*import net.minecraft.client.gui.GuiGraphics;
+*///? }
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 //? >= 1.21.8 {
-/*import net.minecraft.client.gui.components.ItemDisplayWidget;
-*///? }
+import net.minecraft.client.gui.components.ItemDisplayWidget;
+//? }
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 
 //? >= 1.21.10 {
-/*import net.minecraft.client.input.MouseButtonEvent;
-*///? }
+import net.minecraft.client.input.MouseButtonEvent;
+//? }
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
@@ -46,11 +46,11 @@ public class BlockSelectorScreen extends Screen {
     private final Button selected;
     private record block(
             //? >= 1.21.8 {
-            /*ItemDisplayWidget idw,
-            *///? } else {
-            Block block,
+            ItemDisplayWidget idw,
+            //? } else {
+            /*Block block,
             AtomicInteger y,
-            //? }
+            *///? }
             StringWidget sw,
             Component name,
             AtomicBoolean selected,
@@ -75,8 +75,8 @@ public class BlockSelectorScreen extends Screen {
     private whatToShow selectedOnly = whatToShow.ALL;
 
     //? >= 1.21.5 {
-    /*@Override
-    *///? }
+    @Override
+    //? }
     public @NotNull Font getFont() {
         return mc.font;
     }
@@ -120,7 +120,7 @@ public class BlockSelectorScreen extends Screen {
             Component name = Component.translatable(block.getDescriptionId());
 
             //? >= 1.21.8 {
-            /*ItemDisplayWidget idw = new ItemDisplayWidget(
+            ItemDisplayWidget idw = new ItemDisplayWidget(
                     mc,
                     0,
                     0,
@@ -132,7 +132,7 @@ public class BlockSelectorScreen extends Screen {
                     true
             );
             idw.active = false;
-            *///? }
+            //? }
 
             StringWidget sw = new StringWidget(
                     0,
@@ -145,11 +145,11 @@ public class BlockSelectorScreen extends Screen {
 
             blocks.add(new block(
                     //? >= 1.21.8 {
-                    /*idw,
-                    *///? } else {
-                    block,
+                    idw,
+                    //? } else {
+                    /*block,
                     new AtomicInteger(0),
-                    //? }
+                    *///? }
                     sw,
                     name,
                     new AtomicBoolean(BlockstopClient.blocks.asList().stream().map(JsonElement::getAsString).toList().contains(block.getDescriptionId())),
@@ -173,10 +173,10 @@ public class BlockSelectorScreen extends Screen {
 
     private void addBox(
             //? >= 26.1.2 {
-            /*GuiGraphicsExtractor graphics,
-            *///? } else {
-            GuiGraphics graphics,
-            //? }
+            GuiGraphicsExtractor graphics,
+            //? } else {
+            /*GuiGraphics graphics,
+            *///? }
             int color,
             block block
     ) {
@@ -203,8 +203,8 @@ public class BlockSelectorScreen extends Screen {
 
             for (block block : blocks) {
                 //? >= 1.21.8 {
-                /*addRenderableWidget(block.idw);
-                *///? }
+                addRenderableWidget(block.idw);
+                //? }
 
                 addRenderableWidget(block.sw);
             }
@@ -214,7 +214,7 @@ public class BlockSelectorScreen extends Screen {
 
                 for (block block : blocks) {
                     //? <= 1.21.5 {
-                    if (
+                    /*if (
                             !(!keyword.isBlank() && !block.name.getString().toLowerCase().contains(keyword.toLowerCase()))
                                     &&
                             !(selectedOnly == whatToShow.SELECTED && !block.selected.get())
@@ -227,7 +227,7 @@ public class BlockSelectorScreen extends Screen {
                                 block.y.get()
                         );
                     }
-                    //? }
+                    *///? }
                     if (
                             !block.selected.get()
                                     ||
@@ -259,22 +259,23 @@ public class BlockSelectorScreen extends Screen {
                     (selectedOnly == whatToShow.UNSELECTED && block.selected.get())
             ) {
                 //? >= 1.21.8 {
-                /*block.idw.visible = false;
-                *///? }
+                block.idw.visible = false;
+                //? }
                 block.sw.visible = false;
                 continue;
             } else {
                 //? >= 1.21.8 {
-                /*block.idw.visible = true;
-                 *///? }
+                block.idw.visible = true;
+                 //? }
                 block.sw.visible = true;
             }
 
             //? >= 1.21.8 {
-            /*block.idw.setX((width - 16) / 3);
-            block.idw.setY(search.getY() + 12 + heightOffset + scrollOffset);
+            block.idw.setX((width - 16) / 3);
+            block.idw.setY(search.getY() + 40 + heightOffset + scrollOffset);
+            //? } else {
+            /*block.y.set(search.getY() + 40 + heightOffset + scrollOffset);
             *///? }
-            block.y.set(search.getY() + 40 + heightOffset + scrollOffset);
 
             block.sw.setX((width - 16) / 3 + 20);
             block.sw.setY(search.getY() + 40 + heightOffset + scrollOffset + getFont().lineHeight / 2);
@@ -285,12 +286,12 @@ public class BlockSelectorScreen extends Screen {
 
     @Override
     //? >= 1.21.11 {
-    /*public void resize(int width, int height) {
+    public void resize(int width, int height) {
         super.resize(width, height);
-    *///? } else {
-    public void resize(Minecraft minecraft, int width, int height) {
+    //? } else {
+    /*public void resize(Minecraft minecraft, int width, int height) {
         super.resize(minecraft, width, height);
-    //? }
+    *///? }
         first = true;
         init();
     }
@@ -323,12 +324,12 @@ public class BlockSelectorScreen extends Screen {
 
     @Override
     //? >= 1.21.10 {
-    /*public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
+    public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
         double x = event.x();
         double y = event.y();
-    *///? } else {
-    public boolean mouseClicked(double x, double y, int doubleClick) {
-    //? }
+    //? } else {
+    /*public boolean mouseClicked(double x, double y, int doubleClick) {
+    *///? }
         search.setFocused(search.isMouseOver(x, y));
         selected.setFocused(selected.isMouseOver(x, y));
 
@@ -363,10 +364,10 @@ public class BlockSelectorScreen extends Screen {
             }
         }
         //? >= 1.21.10 {
-        /*return super.mouseClicked(event, doubleClick);
-        *///? } else {
-        return super.mouseClicked(x, y, doubleClick);
-        //? }
+        return super.mouseClicked(event, doubleClick);
+        //? } else {
+        /*return super.mouseClicked(x, y, doubleClick);
+        *///? }
     }
 
     @Override
